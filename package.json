@@ -1,0 +1,20 @@
+{
+  "name": "wisetv-samsung",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WiseTV for Samsung TVs (Tizen)",
+  "author": "Jonathan Wise",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test --test-force-exit \"test/*.test.js\""
+  },
+  "devDependencies": {
+    "acorn": "^8.19.2",
+    "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "preact": "^10.29.8",
+    "qrcode-generator": "^2.0.4"
+  }
+}

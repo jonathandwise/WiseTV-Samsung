@@ -1,0 +1,56 @@
+name: Test and release
+
+# Every push is tested, also in web engines from just before and after a 2019 TV's. When package.json on main has a version with
+# no release yet, that version is then published: the package to install, and the update that installed copies download.
+on:
+  push:
+    branches: [main, 'test/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04 # (the last one with the libraries Electron 2 and 3 need)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - name: Old web engines
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgconf-2-4 libgtk2.0-0 libnss3 libxss1 libasound2 libxtst6 xvfb ffmpeg zip
+          for v in 2.0.18 3.1.13; do
+            curl -sSfL -o e.zip "https://github.com/electron/electron/releases/download/v$v/electron-v$v-linux-x64.zip"
+            unzip -q e.zip -d "electron-$v"
+          done
+      - name: With the remote, in Chromium 61
+        run: ci/e2e/run.sh electron-2.0.18 ci/out/61
+      - name: With the remote, in Chromium 66
+        run: ci/e2e/run.sh electron-3.1.13 ci/out/66
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screens, path: ci/out }
+      - run: node build.js
+      - uses: actions/upload-artifact@v4
+        with: { name: package, path: build }
+
+  release:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: package, path: build }
+      - name: Publish, if this version isn't out yet
+        run: |
+          V=$(node -p "require('./package.json').version")
+          if gh release view "v$V" > /dev/null 2>&1; then echo "v$V is already released; nothing to do."; exit 0; fi
+          node scripts/release-notes.js "$V" > notes.md
+          gh release create "v$V" "build/WiseTV-Samsung-$V.wgt" build/wisetv-app.json --target "$GITHUB_SHA" --title "WiseTV $V" --notes-file notes.md

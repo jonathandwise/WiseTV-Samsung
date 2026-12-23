@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://github.com/jonathandwise/WiseTV-Samsung" version="@VERSION@" viewmodes="maximized">
+    <!-- Providers, guides and Plex servers can be anywhere. -->
+    <access origin="*" subdomains="true"></access>
+    <tizen:application id="WiseTVSmsg.WiseTV" package="WiseTVSmsg" required_version="4.0"/>
+    <author>Jonathan Wise</author>
+    <content src="index.html"/>
+    <description>Live TV, guide, movies and series from your own IPTV playlist and Plex.</description>
+    <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
+    <feature name="http://tizen.org/feature/web.service"/>
+    <icon src="icon.png"/>
+    <name>WiseTV</name>
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+    <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+    <tizen:privilege name="http://tizen.org/privilege/unlimitedstorage"/>
+    <tizen:privilege name="http://developer.samsung.com/privilege/avplay"/>
+    <tizen:privilege name="http://developer.samsung.com/privilege/productinfo"/>
+    <tizen:privilege name="http://developer.samsung.com/privilege/network.public"/>
+    <tizen:profile name="tv-samsung"/>
+    <!-- The helper for the phone page (service.js). Started by the app when that screen opens. -->
+    <tizen:service id="WiseTVSmsg.Helper" auto-restart="false" on-boot="false">
+        <tizen:content src="service.js"/>
+        <tizen:name>WiseTV helper</tizen:name>
+        <tizen:description>Lets a phone at home add a playlist or save a backup while WiseTV shows the address</tizen:description>
+    </tizen:service>
+    <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="enable" encryption="disable" install-location="auto" hwkey-event="enable"/>
+</widget>
